@@ -145,6 +145,11 @@ textarea.text{min-height:96px; resize:vertical}
 .door.open{border:2px solid var(--border); background:var(--surface)}
 .door .n{position:absolute; top:2px; left:6px; font-size:11px; font-weight:700; color:var(--muted)}
 .door svg.thumb{width:72%; height:72%}
+.panel.teaser{flex-direction:row; align-items:center; gap:14px}
+.mini-stage{width:64px; height:64px; border-radius:50%; background:radial-gradient(circle at 50% 40%,#4B3470,#2A2140); display:grid; place-items:center; flex:none}
+.mini-stage svg{width:44px; height:44px}
+.door.next{border:2px dashed var(--rose-text)}
+.door.next svg.thumb{opacity:.9}
 .medal{width:46px; height:46px; border-radius:50%; display:grid; place-items:center; flex:none; color:#161416}
 .medal.off{border:2px dashed var(--border); color:var(--muted); background:transparent}
 .brow{display:flex; gap:12px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px 14px}
@@ -403,6 +408,10 @@ var SLOTS = [null,
   {x:278,y:10,s:.85,sky:1}, {x:28,y:116,s:.72}, {x:84,y:108,s:.8}, {x:150,y:44,s:.6,sky:1}, {x:140,y:112,s:.78},
   {x:215,y:48,s:.6,sky:1}, {x:30,y:14,s:.55,sky:1}, {x:205,y:106,s:.82}, {x:262,y:112,s:.78}, {x:50,y:-4,s:2.3,sky:1}
 ];
+function sil(k,p){
+  var id='sil'+p+k;
+  return '<svg class="thumb" viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="'+id+'"><feColorMatrix type="matrix" values="0 0 0 0 .78  0 0 0 0 .72  0 0 0 0 .9  0 0 0 .6 0"/></filter></defs><g filter="url(#'+id+')">'+ART[k]+'</g></svg>';
+}
 function slotG(k,animK){
   var d=SLOTS[k];
   return '<g transform="translate('+d.x+' '+d.y+') scale('+d.s+')"><g'+(animK===k?' class="bloom"':'')+'><g'+(d.sky?' class="fl"':'')+'>'+ART[k]+'</g></g></g>';
@@ -517,6 +526,7 @@ function viewHome(){
     '<div class="hero"><div class="ring sm">'+icon('sun',28)+'</div><h1 tabindex="-1">How has your workday been?</h1></div>'+
     '<p class="sub">A quick check-in, whenever suits you.</p>'+
     (S.offline?'<p class="note" role="status">We could not load your diary just now. You can still add entries.</p>':'')+
+    homeDoorCard()+
     '<h2>Today\'s check-in</h2>'+
     '<div class="moods">'+moods+'</div>'+
     '<p class="sub" style="font-size:15px">'+esc(saved)+'</p>'+
@@ -526,6 +536,21 @@ function viewHome(){
       '<p class="sub" style="font-size:15px">'+esc(body)+'</p>'+
       '<div class="segs" aria-hidden="true">'+segs+'</div></div>'+
   homeGarden()+'</section>'+navBar('home');
+}
+function homeDoorCard(){
+  var g=gstate(), st=stats(), k=g.unlocked+1;
+  if(g.ready.length){
+    return '<div class="panel teaser"><div class="ring sm" style="color:var(--rose-text);border-color:var(--rose)">'+icon('gift',26)+'</div>'+
+      '<div style="flex:1"><h2>A little gift is waiting</h2><p class="sub" style="font-size:14px">Open it whenever you like.</p></div>'+
+      '<button class="btn" style="width:auto;min-height:44px;padding:8px 18px" data-act="open-ready">Open</button></div>';
+  }
+  if(g.unlocked>=DOORS) return '';
+  var today = st.todays>0;
+  var msg = today
+    ? "Today's door is open. Door "+k+" opens with your entry on another day. No rush."
+    : 'Door '+k+' opens with your entry today. Even a quick check-in counts.';
+  return '<div class="panel teaser"><div class="mini-stage" aria-hidden="true">'+sil(k,'t')+'</div>'+
+    '<div style="flex:1"><h2>'+(today?'Next treasure':"Today's door")+'</h2><p class="sub" style="font-size:14px">'+esc(msg)+'</p></div></div>';
 }
 function homeGarden(){
   var g=gstate();
@@ -548,6 +573,8 @@ function viewGarden(){
       doors+='<button type="button" class="door open" data-act="door" data-v="'+k+'" aria-label="Door '+k+', opened: '+TITLES[k]+'"><span class="n">'+k+'</span><svg class="thumb" viewBox="0 0 100 100" aria-hidden="true">'+ART[k]+'</svg></button>';
     } else if(k<=g.unlocked){
       doors+='<button type="button" class="door ready" data-act="door" data-v="'+k+'" aria-label="Door '+k+', ready to open"><span class="n">'+k+'</span>'+icon('gift',26)+'</button>';
+    } else if(k===g.unlocked+1){
+      doors+='<button type="button" class="door next" data-act="door" data-v="'+k+'" aria-label="Door '+k+', the next door, a mystery treasure"><span class="n">'+k+'</span>'+sil(k,'d')+'</button>';
     } else {
       doors+='<button type="button" class="door" data-act="door" data-v="'+k+'" aria-label="Door '+k+', not open yet">'+k+'</button>';
     }
@@ -561,18 +588,26 @@ function viewGarden(){
   return '<section class="screen">'+
     '<h1 tabindex="-1">Your garden</h1>'+
     '<p class="sub">A new door opens each day you add an entry. No deadlines, no streaks, and nothing ever disappears.</p>'+
+    (g.ready.length?'<button class="btn" data-act="open-ready">Open your gift</button>':'')+
     '<div class="gcard">'+gardenSVG('g',g.opened,fresh)+'</div>'+
     (full?'<p class="note" role="status">Your garden is in full bloom. Thank you for taking part.</p>':'')+
+    '<h2>Little doors</h2>'+
+    '<div class="doors">'+doors+'</div>'+
+    '<p class="sub" style="font-size:15px" role="status">'+esc(S.gnote||'Tap a door to open it. The dotted one is a mystery that opens with your next day\'s entry.')+'</p>'+
     '<div class="stats"><div class="stat"><b>'+g.unlocked+'/'+DOORS+'</b><span>Days recorded</span></div>'+
       '<div class="stat"><b>'+g.opened.length+'/'+DOORS+'</b><span>Treasures</span></div>'+
       '<div class="stat"><b>'+g.badges.length+'/'+BADGES.length+'</b><span>Badges</span></div></div>'+
     '<div class="segs" aria-hidden="true">'+segs+'</div>'+
-    '<h2>Little doors</h2>'+
-    '<div class="doors">'+doors+'</div>'+
-    '<p class="sub" style="font-size:15px" role="status">'+esc(S.gnote||'Tap a door to open it. A new one is ready after you add an entry on a new day.')+'</p>'+
     '<h2>Badges</h2><div class="entries">'+badges+'</div>'+
     '<p class="note">Your garden grows with the days you add an entry. It never depends on what you write or choose.</p>'+
   '</section>'+navBar('garden');
+}
+function nextTeaser(k,g){
+  if(k>=DOORS) return '';
+  if(k+1<=g.unlocked){
+    return '<div class="panel teaser" style="width:100%;text-align:left"><div class="ring sm" style="color:var(--rose-text);border-color:var(--rose)">'+icon('gift',26)+'</div><div><strong>Another gift is ready</strong><p class="sub" style="font-size:15px">Open it whenever you like.</p></div></div>';
+  }
+  return '<div class="panel teaser" style="width:100%;text-align:left"><div class="mini-stage" aria-hidden="true">'+sil(k+1,'rv')+'</div><div><strong>Next treasure</strong><p class="sub" style="font-size:15px">A mystery. It opens with your entry on another day, whenever you are ready.</p></div></div>';
 }
 function viewReveal(){
   var k=S.rk, g=gstate();
@@ -594,6 +629,7 @@ function viewReveal(){
     '<h1 tabindex="-1">'+esc(k===10?'Your garden is in full bloom':TITLES[k])+'</h1>'+
     '<p class="sub">'+esc(MSGS[k])+'</p>'+
     badge+
+    nextTeaser(k,g)+
     '<div class="gcard" style="width:100%">'+gardenSVG('r',gstate().opened,k)+'</div>'+
     '<div class="foot static"><button class="btn" data-act="see-garden">See my garden</button><button class="btn ghost" data-act="home">Back to home</button></div>'+
   '</section>';
