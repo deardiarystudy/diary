@@ -46,6 +46,7 @@ p{margin:0}
 .btn.ghost{background:transparent; border:2px solid var(--rose); color:var(--rose-text)}
 .link{background:none; border:0; min-height:44px; padding:8px; color:var(--rose-text); font-weight:700; font-size:15px; text-decoration:underline; text-underline-offset:3px}
 .foot{position:sticky; bottom:0; display:flex; flex-direction:column; gap:6px; padding:14px 0 max(14px,env(safe-area-inset-bottom)); background:linear-gradient(to top,var(--bg) 78%,transparent); margin-top:auto; width:100%}
+.foot.static{position:static; background:none}
 .err{background:var(--err-bg); color:var(--err-text); border-radius:12px; padding:12px 14px; font-size:15px}
 .note{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; color:var(--muted); font-size:15px}
 
@@ -85,8 +86,8 @@ textarea.text{min-height:96px; resize:vertical}
 .badge{background:var(--badge-bg); color:var(--badge-text); border-radius:10px; padding:3px 10px; font-size:13px; font-weight:700; white-space:nowrap}
 
 /* nav */
-.nav{position:sticky; bottom:0; display:flex; justify-content:space-between; padding:10px 28px max(14px,env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--border)}
-.nav button{background:none; border:0; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:56px; min-height:48px; color:var(--muted); font-size:12px; font-weight:700}
+.nav{position:sticky; bottom:0; display:flex; justify-content:space-between; padding:10px 10px max(14px,env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--border)}
+.nav button{background:none; border:0; display:flex; flex-direction:column; align-items:center; gap:2px; flex:1; min-width:0; min-height:48px; color:var(--muted); font-size:12px; font-weight:700}
 .nav button[aria-current="page"]{color:var(--rose-text)}
 
 /* selection controls */
@@ -130,6 +131,39 @@ textarea.text{min-height:96px; resize:vertical}
   @keyframes fall{0%{opacity:1; transform:translateY(0) rotate(0)} 100%{opacity:0; transform:translateY(160px) rotate(220deg)}}
 }
 @media (prefers-reduced-motion:reduce){ .confetti{display:none} }
+
+/* garden and rewards */
+.gcard{border:1px solid var(--border); border-radius:20px; overflow:hidden; background:#241C2C; line-height:0}
+.gcard svg{display:block; width:100%; height:auto}
+.stats{display:flex; gap:8px}
+.stat{flex:1; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:10px 6px; text-align:center; min-width:0}
+.stat b{display:block; font-size:20px; line-height:1.2}
+.stat span{font-size:12px; color:var(--muted)}
+.doors{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
+.door{aspect-ratio:1; border-radius:14px; border:2px dashed var(--border); background:transparent; color:var(--muted); font-weight:800; font-size:18px; display:grid; place-items:center; position:relative; padding:0; min-width:0}
+.door.ready{border:2px solid var(--rose); background:linear-gradient(145deg,#B8476A,#E58A6B); color:#fff}
+.door.open{border:2px solid var(--border); background:var(--surface)}
+.door .n{position:absolute; top:2px; left:6px; font-size:11px; font-weight:700; color:var(--muted)}
+.door svg.thumb{width:72%; height:72%}
+.medal{width:46px; height:46px; border-radius:50%; display:grid; place-items:center; flex:none; color:#161416}
+.medal.off{border:2px dashed var(--border); color:var(--muted); background:transparent}
+.brow{display:flex; gap:12px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px 14px}
+.brow.off{background:transparent}
+.brow .sub{font-size:14px}
+.giftbig{width:190px; height:190px; border-radius:32px; border:0; color:#fff; background:linear-gradient(145deg,#B8476A,#E58A6B); display:grid; place-items:center}
+.artstage{width:210px; height:210px; border-radius:50%; background:radial-gradient(circle at 50% 40%,#4B3470,#2A2140); display:grid; place-items:center}
+.artstage svg{width:150px; height:150px}
+.bloom{transform-box:fill-box; transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .bloom{animation:grow .9s cubic-bezier(.2,1.3,.4,1) both}
+  .fl{animation:floaty 4s ease-in-out infinite}
+  .door.ready{animation:pulse 2.4s ease-in-out infinite}
+  .giftbig{animation:pulse 2.4s ease-in-out infinite}
+  .artstage svg{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes grow{from{transform:scale(.1); opacity:0} to{transform:scale(1); opacity:1}}
+  @keyframes floaty{50%{transform:translateY(-4px)}}
+  @keyframes pulse{50%{transform:scale(1.04)}}
+}
 .loading{flex:1; display:grid; place-items:center; color:var(--muted)}
 </style>
 </head>
@@ -198,7 +232,9 @@ var IC = {
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  skip:'<path d="M5 5l10 7-10 7zM19 5v14"/>'
+  skip:'<path d="M5 5l10 7-10 7zM19 5v14"/>',
+  flower:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'
 };
 function icon(n,size,w){
   size=size||24; w=w||2;
@@ -326,6 +362,91 @@ function loadDiary(){
 }
 
 /* =====================================================================
+   GARDEN: daily doors, treasures and badges
+   Unlocking depends ONLY on how many different days have at least one saved
+   entry. It never depends on what was written or chosen. Nothing expires.
+   ===================================================================== */
+var DOORS = 10;
+var TITLES = ['','Sunshine','Little sprout','Pink blossom','Butterfly','Daisy','Songbird','Wishing star','Lavender','Garden leaves','Full bloom'];
+var MSGS = ['',
+  'A little sunshine to start your garden. Thank you for showing up today.',
+  'Something small has started to grow.',
+  'A blossom for taking a moment to reflect.',
+  'Light as a butterfly. Go at your own pace.',
+  'A daisy for the halfway point. Your pace is the right pace.',
+  'A little songbird to keep you company.',
+  'A star for making space for yourself.',
+  'Gentle colours for a gentle day.',
+  'Steady roots and quiet growth.',
+  'Your garden is in full bloom. Thank you for being part of this study.'];
+var BADGES = [
+  {n:1, t:'First Entry', i:'pencil', c:'#FFC93C'},
+  {n:3, t:'3 Days Completed', i:'check', c:'#7ED9A0'},
+  {n:5, t:'Halfway There', i:'sun', c:'#6EC1FF'},
+  {n:7, t:'7 Days Completed', i:'heart', c:'#FF8FA3'},
+  {n:10, t:'10-Day Journey Completed', i:'flower', c:'#C3A6FF'}
+];
+var STEM = '<path d="M50 92V50" stroke="#4FAE7B" stroke-width="5" stroke-linecap="round"/><path d="M50 78C62 78 70 72 72 64C60 64 52 70 50 78Z" fill="#7ED9A0"/>';
+var ART = [null,
+  /*1 sun*/ '<g stroke="#FFC93C" stroke-width="5" stroke-linecap="round"><path d="M50 8v10M50 82v10M8 50h10M82 50h10M20 20l7 7M73 73l7 7M20 80l7-7M73 27l7-7"/></g><circle cx="50" cy="50" r="22" fill="#FFC93C"/><circle cx="43" cy="47" r="2.6" fill="#3A2A1A"/><circle cx="57" cy="47" r="2.6" fill="#3A2A1A"/><path d="M43 55Q50 62 57 55" stroke="#3A2A1A" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="38" cy="54" r="3.4" fill="#FF8FA3" opacity=".7"/><circle cx="62" cy="54" r="3.4" fill="#FF8FA3" opacity=".7"/>',
+  /*2 sprout*/ '<path d="M50 92V56" stroke="#4FAE7B" stroke-width="5" stroke-linecap="round"/><path d="M50 62C34 62 26 50 28 38C42 38 50 46 50 62Z" fill="#7ED9A0"/><path d="M50 56C62 56 72 46 72 32C58 32 50 42 50 56Z" fill="#5BBE86"/>',
+  /*3 pink flower*/ STEM+'<g fill="#FF8FA3"><circle cx="50" cy="21" r="11"/><circle cx="66" cy="33" r="11"/><circle cx="60" cy="52" r="11"/><circle cx="40" cy="52" r="11"/><circle cx="34" cy="33" r="11"/></g><circle cx="50" cy="38" r="8" fill="#FFC93C"/>',
+  /*4 butterfly*/ '<ellipse cx="33" cy="38" rx="20" ry="17" fill="#C3A6FF" transform="rotate(-18 33 38)"/><ellipse cx="67" cy="38" rx="20" ry="17" fill="#C3A6FF" transform="rotate(18 67 38)"/><ellipse cx="36" cy="64" rx="13" ry="12" fill="#FF8FA3" transform="rotate(14 36 64)"/><ellipse cx="64" cy="64" rx="13" ry="12" fill="#FF8FA3" transform="rotate(-14 64 64)"/><circle cx="33" cy="38" r="5" fill="#fff" opacity=".6"/><circle cx="67" cy="38" r="5" fill="#fff" opacity=".6"/><rect x="46.5" y="30" width="7" height="44" rx="3.5" fill="#3A2F45"/><path d="M48 31Q42 16 36 14M52 31Q58 16 64 14" stroke="#3A2F45" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  /*5 daisy*/ STEM+'<g fill="#F5F1F3"><ellipse cx="50" cy="22" rx="6.5" ry="12"/><ellipse cx="50" cy="22" rx="6.5" ry="12" transform="rotate(45 50 38)"/><ellipse cx="50" cy="22" rx="6.5" ry="12" transform="rotate(90 50 38)"/><ellipse cx="50" cy="22" rx="6.5" ry="12" transform="rotate(135 50 38)"/><ellipse cx="50" cy="22" rx="6.5" ry="12" transform="rotate(180 50 38)"/><ellipse cx="50" cy="22" rx="6.5" ry="12" transform="rotate(225 50 38)"/><ellipse cx="50" cy="22" rx="6.5" ry="12" transform="rotate(270 50 38)"/><ellipse cx="50" cy="22" rx="6.5" ry="12" transform="rotate(315 50 38)"/></g><circle cx="50" cy="38" r="9" fill="#FFC93C"/>',
+  /*6 bird*/ '<path d="M40 78V90M52 78V90" stroke="#FFC93C" stroke-width="3" stroke-linecap="round"/><ellipse cx="48" cy="58" rx="26" ry="22" fill="#6EC1FF"/><path d="M24 62L8 70L22 74Z" fill="#4AA7E6"/><circle cx="66" cy="38" r="15" fill="#6EC1FF"/><path d="M79 36L92 41L79 45Z" fill="#FFC93C"/><circle cx="70" cy="35" r="2.8" fill="#2A2A3A"/><circle cx="62" cy="43" r="3.2" fill="#FF8FA3" opacity=".7"/><path d="M30 58Q42 46 56 60Q44 74 30 58Z" fill="#4AA7E6"/>',
+  /*7 star*/ '<path d="M50 12L60 37L87 39L66 56L73 82L50 68L27 82L34 56L13 39L40 37Z" fill="#FFC93C" stroke="#FFC93C" stroke-width="7" stroke-linejoin="round"/><circle cx="43" cy="50" r="2.4" fill="#3A2A1A"/><circle cx="57" cy="50" r="2.4" fill="#3A2A1A"/><path d="M44 58Q50 63 56 58" stroke="#3A2A1A" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  /*8 lavender*/ '<path d="M50 92V30" stroke="#4FAE7B" stroke-width="4" stroke-linecap="round"/><path d="M50 90C40 84 34 76 34 66C44 70 50 78 50 90Z" fill="#7ED9A0"/><g fill="#C3A6FF"><ellipse cx="50" cy="20" rx="5" ry="8"/><ellipse cx="42" cy="32" rx="6" ry="8"/><ellipse cx="58" cy="32" rx="6" ry="8"/><ellipse cx="42" cy="46" rx="6" ry="8"/><ellipse cx="58" cy="46" rx="6" ry="8"/><ellipse cx="43" cy="60" rx="6" ry="8"/><ellipse cx="57" cy="60" rx="6" ry="8"/></g>',
+  /*9 leaves*/ '<path d="M46 92C18 80 10 46 26 22C54 28 78 52 46 92Z" fill="#5BBE86"/><path d="M46 90C40 66 34 48 28 28" stroke="#3E9468" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M54 88C72 82 86 64 82 42C64 46 52 64 54 88Z" fill="#7ED9A0"/>',
+  /*10 rainbow*/ '<g fill="none" stroke-width="7" stroke-linecap="round"><path d="M10 78A40 40 0 0 1 90 78" stroke="#FF8FA3"/><path d="M18 78A32 32 0 0 1 82 78" stroke="#FFC93C"/><path d="M26 78A24 24 0 0 1 74 78" stroke="#7ED9A0"/><path d="M34 78A16 16 0 0 1 66 78" stroke="#6EC1FF"/></g><g fill="#F5F1F3"><circle cx="12" cy="82" r="8"/><circle cx="24" cy="84" r="7"/><circle cx="88" cy="82" r="8"/><circle cx="76" cy="84" r="7"/></g>'
+];
+var SLOTS = [null,
+  {x:278,y:10,s:.85,sky:1}, {x:28,y:116,s:.72}, {x:84,y:108,s:.8}, {x:150,y:44,s:.6,sky:1}, {x:140,y:112,s:.78},
+  {x:215,y:48,s:.6,sky:1}, {x:30,y:14,s:.55,sky:1}, {x:205,y:106,s:.82}, {x:262,y:112,s:.78}, {x:50,y:-4,s:2.3,sky:1}
+];
+function slotG(k,animK){
+  var d=SLOTS[k];
+  return '<g transform="translate('+d.x+' '+d.y+') scale('+d.s+')"><g'+(animK===k?' class="bloom"':'')+'><g'+(d.sky?' class="fl"':'')+'>'+ART[k]+'</g></g></g>';
+}
+function ghost(k){
+  var d=SLOTS[k], cx=d.x+50*d.s, cy=d.sky?d.y+50*d.s:d.y+90*d.s-2, r=d.sky?12:10;
+  return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+r+'" ry="'+(d.sky?r:3.2)+'" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.4" stroke-dasharray="3 3"/>';
+}
+function gardenSVG(p,openedArr,animK){
+  var set={}; openedArr.forEach(function(k){ set[k]=1; });
+  var full=!!set[10], top=full?'#4B3470':'#2A2140', bot=full?'#F0A27F':'#6B4262';
+  var out='<svg viewBox="0 0 360 230" role="img" aria-label="Your garden: '+openedArr.length+' of '+DOORS+' treasures collected" xmlns="http://www.w3.org/2000/svg">'+
+    '<defs><linearGradient id="'+p+'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+top+'"/><stop offset="1" stop-color="'+bot+'"/></linearGradient>'+
+    '<radialGradient id="'+p+'glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient></defs>'+
+    '<rect width="360" height="230" fill="url(#'+p+'sky)"/>';
+  if(full) out+='<rect width="360" height="230" fill="url(#'+p+'glow)"/>';
+  [[20,60],[70,30],[120,20],[200,24],[250,70],[330,90],[310,30],[180,62]].forEach(function(q){
+    out+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.4" fill="#fff" opacity=".45"/>';
+  });
+  if(set[10]) out+=slotG(10,animK);
+  out+='<path d="M0 172Q90 140 190 165T360 150V230H0Z" fill="#2A5E4F"/><path d="M0 192Q60 170 130 182T260 177T360 184V230H0Z" fill="#357A60"/>';
+  for(var k=1;k<=9;k++){ out+= set[k]?slotG(k,animK):ghost(k); }
+  return out+'</svg>';
+}
+function dayCount(){
+  var seen={}, n=0;
+  S.diary.forEach(function(r){ if(!seen[r.entry_date]){ seen[r.entry_date]=1; n++; } });
+  return Math.min(n,DOORS);
+}
+function openedKey(){ return 'dd_opened_'+(S.code||''); }
+function getOpened(){
+  var a=[]; try{ a=JSON.parse(ls.get(openedKey())||'[]'); }catch(_){ a=[]; }
+  return Array.isArray(a)?a.filter(function(k){ return k>=1 && k<=DOORS; }):[];
+}
+function markOpened(k){
+  var a=getOpened(); if(a.indexOf(k)<0){ a.push(k); ls.set(openedKey(),JSON.stringify(a)); }
+}
+function gstate(){
+  var u=dayCount(), o=getOpened().filter(function(k){ return k<=u; }), ready=[];
+  for(var k=1;k<=u;k++){ if(o.indexOf(k)<0) ready.push(k); }
+  return {unlocked:u, opened:o, ready:ready, badges:BADGES.filter(function(b){ return u>=b.n; })};
+}
+
+/* =====================================================================
    VIEWS
    ===================================================================== */
 function viewWelcome(){
@@ -377,7 +498,7 @@ function navBar(active){
   function b(id,ic,label){
     return '<button type="button" data-act="go" data-v="'+id+'"'+(active===id?' aria-current="page"':'')+'>'+icon(ic)+'<span>'+label+'</span></button>';
   }
-  return '<nav class="nav" aria-label="Main">'+b('home','sun','Home')+b('diary','book','Diary')+b('add','pencil','Add')+b('about','info','About')+'</nav>';
+  return '<nav class="nav" aria-label="Main">'+b('home','sun','Home')+b('diary','book','Diary')+b('garden','flower','Garden')+b('add','pencil','Add')+b('about','info','About')+'</nav>';
 }
 function viewHome(){
   var st=stats(), saved;
@@ -404,7 +525,83 @@ function viewHome(){
     '<div class="panel"><div class="head"><h2>No pressure</h2><span class="badge">'+esc(badge)+'</span></div>'+
       '<p class="sub" style="font-size:15px">'+esc(body)+'</p>'+
       '<div class="segs" aria-hidden="true">'+segs+'</div></div>'+
-  '</section>'+navBar('home');
+  homeGarden()+'</section>'+navBar('home');
+}
+function homeGarden(){
+  var g=gstate();
+  var line = g.unlocked===0
+    ? 'Your garden starts to grow with your first entry. No rush.'
+    : g.opened.length+' of '+DOORS+' treasures collected. Doors open whenever you add an entry, in your own time.';
+  return '<div class="panel"><div class="head"><h2>Your garden</h2>'+
+    (g.ready.length?'<span class="badge">'+g.ready.length+(g.ready.length===1?' gift ready':' gifts ready')+'</span>':'')+'</div>'+
+    '<div class="gcard">'+gardenSVG('h',g.opened,null)+'</div>'+
+    '<p class="sub" style="font-size:15px">'+esc(line)+'</p>'+
+    '<button class="btn ghost" data-act="go" data-v="garden">Visit your garden</button></div>';
+}
+function viewGarden(){
+  var g=gstate(), set={}, fresh=S.fresh; S.fresh=null;
+  g.opened.forEach(function(k){ set[k]=1; });
+  var segs=''; for(var i=1;i<=DOORS;i++){ segs+='<i class="'+(i<=g.unlocked?'on':'')+'"></i>'; }
+  var doors='';
+  for(var k=1;k<=DOORS;k++){
+    if(set[k]){
+      doors+='<button type="button" class="door open" data-act="door" data-v="'+k+'" aria-label="Door '+k+', opened: '+TITLES[k]+'"><span class="n">'+k+'</span><svg class="thumb" viewBox="0 0 100 100" aria-hidden="true">'+ART[k]+'</svg></button>';
+    } else if(k<=g.unlocked){
+      doors+='<button type="button" class="door ready" data-act="door" data-v="'+k+'" aria-label="Door '+k+', ready to open"><span class="n">'+k+'</span>'+icon('gift',26)+'</button>';
+    } else {
+      doors+='<button type="button" class="door" data-act="door" data-v="'+k+'" aria-label="Door '+k+', not open yet">'+k+'</button>';
+    }
+  }
+  var badges=BADGES.map(function(b){
+    var on=g.unlocked>=b.n;
+    return '<div class="brow'+(on?'':' off')+'"><span class="medal'+(on?'':' off')+'" style="'+(on?'background:'+b.c:'')+'">'+icon(on?b.i:'sun',24)+'</span>'+
+      '<div><strong>'+esc(b.t)+'</strong><p class="sub">'+(on?'Earned':'Comes with your '+({1:'first',3:'3rd',5:'5th',7:'7th',10:'10th'}[b.n])+' day with an entry')+'</p></div></div>';
+  }).join('');
+  var full = !!set[10];
+  return '<section class="screen">'+
+    '<h1 tabindex="-1">Your garden</h1>'+
+    '<p class="sub">A new door opens each day you add an entry. No deadlines, no streaks, and nothing ever disappears.</p>'+
+    '<div class="gcard">'+gardenSVG('g',g.opened,fresh)+'</div>'+
+    (full?'<p class="note" role="status">Your garden is in full bloom. Thank you for taking part.</p>':'')+
+    '<div class="stats"><div class="stat"><b>'+g.unlocked+'/'+DOORS+'</b><span>Days recorded</span></div>'+
+      '<div class="stat"><b>'+g.opened.length+'/'+DOORS+'</b><span>Treasures</span></div>'+
+      '<div class="stat"><b>'+g.badges.length+'/'+BADGES.length+'</b><span>Badges</span></div></div>'+
+    '<div class="segs" aria-hidden="true">'+segs+'</div>'+
+    '<h2>Little doors</h2>'+
+    '<div class="doors">'+doors+'</div>'+
+    '<p class="sub" style="font-size:15px" role="status">'+esc(S.gnote||'Tap a door to open it. A new one is ready after you add an entry on a new day.')+'</p>'+
+    '<h2>Badges</h2><div class="entries">'+badges+'</div>'+
+    '<p class="note">Your garden grows with the days you add an entry. It never depends on what you write or choose.</p>'+
+  '</section>'+navBar('garden');
+}
+function viewReveal(){
+  var k=S.rk, g=gstate();
+  var close='<div style="align-self:stretch;display:flex;justify-content:flex-end"><button class="iconbtn right" data-act="reveal-close" aria-label="Close">'+icon('x',22)+'</button></div>';
+  if(!S.ropen){
+    return '<section class="screen center" style="gap:22px">'+close+
+      '<p class="step">Door '+k+'</p>'+
+      '<h1 tabindex="-1">A little gift is waiting</h1>'+
+      '<button class="giftbig" data-act="reveal-open" aria-label="Open door '+k+'">'+icon('gift',90,1.8)+'</button>'+
+      '<p class="sub">Tap to open. It\'s a thank-you for taking part.</p>'+
+      '<div class="foot"><button class="btn" data-act="reveal-open">Open it</button><button class="link" data-act="reveal-close">Maybe later</button></div>'+
+    '</section>';
+  }
+  var b=BADGES.filter(function(x){ return x.n===k; })[0];
+  var badge=b?'<div class="panel" style="flex-direction:row;align-items:center;gap:12px;text-align:left"><span class="medal" style="background:'+b.c+'">'+icon(b.i,24)+'</span><div><strong>Badge earned</strong><p class="sub" style="font-size:15px">'+esc(b.t)+'</p></div></div>':'';
+  return '<section class="screen center" style="gap:16px">'+close+
+    '<p class="step">Door '+k+'</p>'+
+    '<div class="artstage"><svg viewBox="0 0 100 100" aria-hidden="true">'+ART[k]+'</svg></div>'+
+    '<h1 tabindex="-1">'+esc(k===10?'Your garden is in full bloom':TITLES[k])+'</h1>'+
+    '<p class="sub">'+esc(MSGS[k])+'</p>'+
+    badge+
+    '<div class="gcard" style="width:100%">'+gardenSVG('r',gstate().opened,k)+'</div>'+
+    '<div class="foot static"><button class="btn" data-act="see-garden">See my garden</button><button class="btn ghost" data-act="home">Back to home</button></div>'+
+  '</section>';
+}
+function openDoor(k){
+  var g=gstate();
+  if(k<=g.unlocked){ S.rk=k; S.ropen=g.opened.indexOf(k)>-1; S.view='reveal'; render(); }
+  else { S.gnote='This door opens when you add an entry on a new day. There is no rush.'; render({keep:true}); }
 }
 function viewDiary(){
   var rows=S.diary.slice().reverse();
@@ -509,12 +706,19 @@ function viewDone(){
   for(var i=0;i<16;i++){
     bits+='<span style="left:'+(6+i*5.8)+'%;background:'+cols[i%cols.length]+';animation-delay:'+((i%6)*0.08)+'s"></span>';
   }
+  var g=gstate(), gift=g.ready.length>0, foot;
+  if(gift){
+    foot='<div class="panel" style="flex-direction:row;align-items:center;gap:14px;text-align:left;margin-bottom:8px"><div class="ring sm" style="color:var(--rose-text);border-color:var(--rose)">'+icon('gift',26)+'</div><div><h2>A little gift is waiting</h2><p class="sub" style="font-size:14px">Open it now or any time later.</p></div></div>'+
+      '<button class="btn" data-act="open-ready">Open it</button><button class="btn ghost" data-act="add">Add another entry</button><button class="link" data-act="home">Back to home</button>';
+  } else {
+    foot='<button class="btn" data-act="add">Add another entry</button><button class="btn ghost" data-act="home">Back to home</button>';
+  }
   return '<section class="screen center" style="gap:18px">'+
     '<div class="confetti" aria-hidden="true">'+bits+'</div>'+
     '<div class="bigtick">'+icon('check',60,2.5)+'</div>'+
     '<h1 tabindex="-1">Got it. Thanks for sharing.</h1>'+
     '<p class="sub">Your entry has been saved.'+(n?' Day '+n+(n<=STUDY_DAYS?' of '+STUDY_DAYS:'')+'.':'')+'</p>'+
-    '<div class="foot"><button class="btn" data-act="add">Add another entry</button><button class="btn ghost" data-act="home">Back to home</button>'+
+    '<div class="foot">'+foot+
     '<p class="sub" style="text-align:center;font-size:14px;margin-top:8px">Need help or want to withdraw? Tap About on the home screen.</p></div>'+
   '</section>';
 }
@@ -530,6 +734,8 @@ function render(opts){
     case 'declined': html=viewDeclined(); break;
     case 'home': html=viewHome(); break;
     case 'diary': html=viewDiary(); break;
+    case 'garden': html=viewGarden(); break;
+    case 'reveal': html=viewReveal(); break;
     case 'about': html=viewAbout(); break;
     case 'entry': html=viewEntry(); break;
     case 'done': html=viewDone(); break;
@@ -654,9 +860,9 @@ function submitCode(){
 }
 function go(view){
   if(view==='add') return startEntry();
-  S.view=view; S.err='';
+  S.view=view; S.err=''; S.gnote='';
   render();
-  if(view==='home' || view==='diary'){
+  if(view==='home' || view==='diary' || view==='garden'){
     loadDiary().then(function(){ if(S.view===view) render({keep:true}); }).catch(function(){ S.offline=true; if(S.view===view) render({keep:true}); });
   }
 }
@@ -680,6 +886,14 @@ document.addEventListener('click',function(ev){
       break;
     case 'next': goNext(); break;
     case 'back': goBack(); break;
+    case 'door': openDoor(+v); break;
+    case 'open-ready':
+      var g0=gstate();
+      if(g0.ready.length){ S.rk=g0.ready[0]; S.ropen=false; S.view='reveal'; render(); }
+      break;
+    case 'reveal-open': markOpened(S.rk); S.ropen=true; render(); break;
+    case 'reveal-close': go('garden'); break;
+    case 'see-garden': S.fresh=S.rk; go('garden'); break;
     case 'finish': submit(); break;
     case 'leave': leave(); break;
     case 'logout':
